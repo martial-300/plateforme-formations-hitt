@@ -98,6 +98,7 @@ Le lancement du backend et du frontend est décrit dans [backend/README.md](back
 | [Diagrammes UML](docs/uml.md) | 8 diagrammes : cas d'utilisation, classes, 3 séquences, activité, états, déploiement (Mermaid + sources PlantUML) |
 | [Évaluation](docs/evaluation.md) | Protocole précision@5, panel d'apprenants |
 | [Déploiement](docs/deploiement.md) | VPS, Docker Compose, Nginx, HTTPS |
+| [Déploiement o2switch](docs/deploiement-o2switch.md) | Hébergement cPanel, seulement si PostgreSQL est en version 13 ou plus |
 | [Planning](docs/planning.md) | 10 semaines, backlog par sprint |
 
 ## Planning

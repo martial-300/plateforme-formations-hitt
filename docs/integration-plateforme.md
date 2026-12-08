@@ -27,7 +27,7 @@ flowchart LR
 | Étape | Détail |
 |---|---|
 | 1. Choisir le sous-domaine | Ex. `orientation.hittechnologie.com` |
-| 2. DNS | Ajouter un enregistrement `A` du sous-domaine vers l'adresse IP du VPS, chez le gestionnaire du domaine `hittechnologie.com` |
+| 2. DNS | Ajouter un enregistrement `A` du sous-domaine vers l'adresse IP du serveur, chez le gestionnaire du domaine `hittechnologie.com`. Sur o2switch, cette IP est l'« Adresse IP partagée » de cPanel ; le pas à pas est dans [deploiement-o2switch.md](deploiement-o2switch.md). La base PostgreSQL d'o2switch est souvent en 9.6 : ce projet a besoin de la version 13 |
 | 3. Liens sur le site | Menu : « Trouver ma formation » → `https://<sous-domaine>/` ; bouton sur l'accueil ou les pages formations : « Essayer sans compte » → `https://<sous-domaine>/essai` ; un lien par domaine si utile → `https://<sous-domaine>/formations?domaine=SISG` (ou `IA-Data`, `TRIT`, `TREB`) |
 
 ## Ce que fait le projet

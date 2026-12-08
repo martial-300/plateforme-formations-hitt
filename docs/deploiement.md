@@ -1,6 +1,12 @@
 # Déploiement
 
-Cible : **un VPS Linux** avec Docker Compose, Nginx en frontal et certificat **Let's Encrypt**. Pas de CI/CD dans le MVP (déploiement manuel).
+Cible prévue du projet : **un VPS Linux** avec Docker Compose, Nginx en frontal et certificat **Let's Encrypt**. Pas de CI/CD dans le MVP (déploiement manuel).
+
+## o2switch (hébergement mutualisé)
+
+Le pas à pas pour un premier déploiement, écrit pour un débutant, est dans [deploiement-o2switch.md](deploiement-o2switch.md).
+
+o2switch n'a pas Docker. Le site React va dans le dossier du domaine, l'API Python passe par l'outil **Setup Python App**, la base par **Bases de données PostgreSQL**. Avant toute copie de fichiers : dans phpPgAdmin, exécuter `SELECT version();`. La [FAQ o2switch](https://faq.o2switch.fr/cpanel/bases-de-donnees/postgresql/) indique une version **9.6**, que cPanel ne permet pas de mettre à jour. Ce projet a besoin de **PostgreSQL 13** : `gen_random_uuid()` dans `database/01_schema.sql`, et le pilote `psycopg` 3 (dans `backend/requirements.txt`) qui exige au moins PostgreSQL 10. Si le compte est en 9.6, ce guide VPS est le chemin qui fonctionne.
 
 En production, cinq services tournent (profil Compose `production`) :
 
