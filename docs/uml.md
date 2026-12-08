@@ -180,7 +180,7 @@ sequenceDiagram
     participant UI as Frontend React
     participant API as API FastAPI
     participant M as MoteurRecommandation
-    participant DB as PostgreSQL
+    participant DB as MariaDB
 
     A->>UI: Ouvre « Mon questionnaire »
     UI->>API: GET /api/v1/profil (JWT)
@@ -235,7 +235,7 @@ sequenceDiagram
     participant UI as Frontend React
     participant G as Google Identity Services
     participant API as API FastAPI
-    participant DB as PostgreSQL
+    participant DB as MariaDB
 
     V->>UI: « Continuer avec Google »
     UI->>G: Fenêtre de connexion Google
@@ -272,7 +272,7 @@ sequenceDiagram
     participant UI as Frontend React
     participant API as API FastAPI
     participant M as MoteurRecommandation
-    participant DB as PostgreSQL
+    participant DB as MariaDB
 
     V->>UI: 3 réponses (envie, format, budget)
     UI->>API: POST /api/v1/recommandations/apercu
@@ -351,7 +351,7 @@ flowchart LR
     subgraph VPS[VPS Linux — Docker Compose]
         NGX[Nginx<br/>HTTPS Let's Encrypt] -- / --> FE[Frontend React<br/>fichiers statiques]
         NGX -- /api/v1 --> BE[Backend FastAPI<br/>SQLAlchemy · Scikit-learn]
-        BE -- SQL via ORM --> PG[(PostgreSQL 15<br/>4 tables)]
+        BE -- SQL via ORM --> PG[(MariaDB 10.6<br/>4 tables)]
         CB[Certbot<br/>renouvelle le certificat] -. certificats .-> NGX
     end
     CB -. ACME, défi HTTP .-> LE[Let's Encrypt]

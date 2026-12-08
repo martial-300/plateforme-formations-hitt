@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Lance HIT-T Reco en local : base PostgreSQL (Docker), API FastAPI et frontend Vite.
+# Lance HIT-T Reco en local : base MariaDB (Docker), API FastAPI et frontend Vite.
 # Usage : ./lancer.sh  (depuis n'importe quel dossier). Ctrl+C arrête l'API et le frontend ;
 # la base reste démarrée (`./arreter.sh` arrête tout).
 set -euo pipefail
@@ -21,7 +21,7 @@ for port in 8000 5173; do
 done
 
 # --- Base de données -----------------------------------------------------------------------
-echo "→ Base PostgreSQL"
+echo "→ Base MariaDB"
 docker compose up -d db >/dev/null
 for _ in $(seq 1 30); do
   [ "$(docker compose ps db --format '{{.Health}}')" = "healthy" ] && break

@@ -51,7 +51,7 @@ COLONNES = (
 
 
 class _Lecteur:
-    """Lit les tuples de l'INSERT de 02_catalogue_hitt.sql (chaînes, nombres, NULL, ARRAY[])."""
+    """Lit les tuples de l'INSERT de 02_catalogue_hitt.sql (JSON_ARRAY, NULL)."""
 
     def __init__(self, texte: str) -> None:
         self.texte = texte
@@ -84,12 +84,12 @@ class _Lecteur:
         self._blancs()
         if self.texte[self.i] == "'":
             return self._chaine()
-        if self.texte.startswith("ARRAY[", self.i):
-            self.i += len("ARRAY[")
+        if self.texte.startswith("JSON_ARRAY(", self.i):
+            self.i += len("JSON_ARRAY(")
             elements = []
             while True:
                 self._blancs()
-                if self.texte[self.i] == "]":
+                if self.texte[self.i] == ")":
                     self.i += 1
                     return elements
                 elements.append(self._valeur())

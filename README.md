@@ -38,7 +38,7 @@ Hors MVP (V2) : réinitialisation de mot de passe, refresh token, rôle conseill
 |---|---|
 | Frontend | React 18 + TypeScript + Vite |
 | Backend + IA | Python 3.11, FastAPI, SQLAlchemy, Scikit-learn |
-| Base de données | PostgreSQL 15 |
+| Base de données | MariaDB 10.6 |
 | Déploiement | Docker Compose, Nginx, Let's Encrypt (VPS) |
 
 ## Structure du dépôt
@@ -65,7 +65,7 @@ Prérequis : Docker et Docker Compose.
 git clone https://github.com/martial-300/plateforme-formations-hitt.git
 cd plateforme-formations-hitt
 cp .env.example .env          # puis adapter les mots de passe et JWT_SECRET
-docker compose up -d db       # PostgreSQL + chargement automatique du catalogue
+docker compose up -d db       # MariaDB + chargement automatique du catalogue
 ```
 
 Vérifier le catalogue :
@@ -98,7 +98,7 @@ Le lancement du backend et du frontend est décrit dans [backend/README.md](back
 | [Diagrammes UML](docs/uml.md) | 8 diagrammes : cas d'utilisation, classes, 3 séquences, activité, états, déploiement (Mermaid + sources PlantUML) |
 | [Évaluation](docs/evaluation.md) | Protocole précision@5, panel d'apprenants |
 | [Déploiement](docs/deploiement.md) | VPS, Docker Compose, Nginx, HTTPS |
-| [Déploiement o2switch](docs/deploiement-o2switch.md) | Hébergement cPanel, seulement si PostgreSQL est en version 13 ou plus |
+| [Déploiement o2switch](docs/deploiement-o2switch.md) | Hébergement cPanel, base MariaDB 10.6 (outil MySQL) |
 | [Planning](docs/planning.md) | 10 semaines, backlog par sprint |
 
 ## Planning

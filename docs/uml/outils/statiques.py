@@ -238,7 +238,7 @@ def deploiement():
     b.append(composant(720, 360, 230, 92, 'Backend', 'Python 3.11 · FastAPI\nSQLAlchemy · Scikit-learn'))
     x, y = 835, 505
     b.append(f'<path d="M{x - 75},{y} v62 a75,13 0 0,0 150,0 v-62" fill="{C["white"]}" stroke="{C["green"]}" stroke-width="1.5"/><ellipse cx="{x}" cy="{y}" rx="75" ry="13" fill="{C["white"]}" stroke="{C["green"]}" stroke-width="1.5"/>')
-    b.append(text(x, y + 38, '«database»', 11, 400, 'middle', C['muted'])); b.append(text(x, y + 56, 'PostgreSQL 15 · 4 tables', 12.5, 700, 'middle'))
+    b.append(text(x, y + 38, '«database»', 11, 400, 'middle', C['muted'])); b.append(text(x, y + 56, 'MariaDB 10.6 · 4 tables', 12.5, 700, 'middle'))
     b.append(noeud(1070, 170, 210, 110, '«external» Google'))
     b.append(text(1084, 225, 'Google Identity Services\n(connexion, vérification\ndu jeton)', 11.5, 400, 'start', C['ink2']))
     b.append(noeud(1070, 470, 210, 90, '«external» Let\'s Encrypt'))

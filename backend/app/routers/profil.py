@@ -6,7 +6,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import delete, select
-from sqlalchemy.dialects.postgresql import insert
+from sqlalchemy.dialects.mysql import insert
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -26,15 +26,13 @@ def soumettre_profil(
     utilisateur: Annotated[Utilisateur, Depends(require_apprenant)],
     db: Annotated[Session, Depends(get_db)],
 ) -> dict:
-    # Un seul profil par apprenant (RF-07) : INSERT … ON CONFLICT plutôt que lire puis écrire,
+    # Un seul profil par apprenant (RF-07) : INSERT … ON DUPLICATE KEY UPDATE
+    # plutôt que lire puis écrire,
     # pour que deux soumissions simultanées ne lèvent pas d'erreur d'unicité. Le verrou posé sur
     # la ligne du profil sérialise aussi le remplacement des recommandations jusqu'au commit.
     valeurs = donnees.model_dump() | {"date_maj": datetime.now()}
-    db.execute(
-        insert(ProfilApprenant)
-        .values(utilisateur_id=utilisateur.id, **valeurs)
-        .on_conflict_do_update(index_elements=[ProfilApprenant.utilisateur_id], set_=valeurs)
-    )
+    requete = insert(ProfilApprenant).values(utilisateur_id=utilisateur.id, **valeurs)
+    db.execute(requete.on_duplicate_key_update(**{nom: requete.inserted[nom] for nom in valeurs}))
     profil = db.scalars(
         select(ProfilApprenant)
         .where(ProfilApprenant.utilisateur_id == utilisateur.id)

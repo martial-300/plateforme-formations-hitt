@@ -1,7 +1,6 @@
 """Gestion du catalogue par l'administrateur (RF-03, RF-04) : POST, PUT et DELETE /formations."""
 
 import uuid
-from pathlib import Path
 
 import pytest
 from pydantic import ValidationError
@@ -11,9 +10,6 @@ from app.models import Formation, Utilisateur
 from app.schemas.formation import ENTIER_SQL_MAX, FormationEntree
 from app.services.security import creer_jeton
 from tests.test_formations import ajouter_formation
-
-SCHEMA_SQL = Path(__file__).resolve().parents[2] / "database" / "01_schema.sql"
-CATALOGUE_SQL = Path(__file__).resolve().parents[2] / "database" / "02_catalogue_hitt.sql"
 
 NOUVELLE = {
     "intitule": "Excel pour la gestion",
@@ -189,10 +185,9 @@ def test_suppression_sans_jeton_401_ou_par_un_apprenant_403(client, db, apprenan
 
 
 def test_suppression_supprime_les_recommandations_liees(client, db, admin):
-    # 01_schema.sql est rejoué (sans effet sur les tables déjà créées par le modèle ORM) : le
-    # ON DELETE CASCADE vérifié est celui de la base réelle comme celui du modèle Recommandation.
+    # ON DELETE CASCADE vient du modèle (create_all), aligné sur 01_schema.sql.
+    # Rejouer le fichier SQL ici serait un DDL : MariaDB le validerait hors transaction.
     connexion = db.connection()
-    connexion.exec_driver_sql(SCHEMA_SQL.read_text(encoding="utf-8"))
     formation = ajouter_formation(db)
     compte = db.scalar(select(Utilisateur).where(Utilisateur.role == "administrateur"))
     connexion.exec_driver_sql(
@@ -209,10 +204,9 @@ def test_suppression_supprime_les_recommandations_liees(client, db, admin):
 # --- Compatibilité avec le catalogue réel ----------------------------------------------------
 
 
-def test_les_96_formations_du_catalogue_passent_la_validation(db):
+def test_les_96_formations_du_catalogue_passent_la_validation(catalogue):
     # L'administrateur doit pouvoir réenregistrer n'importe quelle formation existante telle quelle.
-    db.connection().exec_driver_sql(CATALOGUE_SQL.read_text(encoding="utf-8"))
-    formations = db.scalars(select(Formation)).all()
+    formations = catalogue.scalars(select(Formation)).all()
     assert len(formations) == 96
     refusees = []
     for formation in formations:

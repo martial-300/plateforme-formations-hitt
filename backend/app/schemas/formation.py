@@ -34,7 +34,7 @@ class FormationSortie(BaseModel):
     mots_cles: list[str]
 
 
-# INTEGER PostgreSQL : au-delà, l'insertion échouerait en erreur 500 au lieu d'un 422.
+# INTEGER signé : au-delà, l'insertion échouerait en erreur 500 au lieu d'un 422.
 ENTIER_SQL_MAX = 2_147_483_647
 
 

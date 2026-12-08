@@ -1,6 +1,6 @@
 # Modèle de données
 
-4 tables PostgreSQL. Scripts : [`database/01_schema.sql`](../database/01_schema.sql) puis [`database/02_catalogue_hitt.sql`](../database/02_catalogue_hitt.sql).
+4 tables MariaDB 10.6. Scripts : [`database/01_schema.sql`](../database/01_schema.sql) puis [`database/02_catalogue_hitt.sql`](../database/02_catalogue_hitt.sql). Les identifiants sont des `CHAR(36)` produits par `UUID()` ; côté API ils restent des UUID. Les listes de mots-clés sont du JSON.
 
 Pas de table d'historique de profilage : resoumettre le questionnaire **écrase** le profil et **remplace** les 5 recommandations de l'apprenant.
 
@@ -11,7 +11,7 @@ erDiagram
     FORMATIONS   ||--o{ RECOMMANDATIONS : "est recommandée"
 
     UTILISATEURS {
-        uuid id PK
+        char36 id PK
         varchar nom
         varchar prenom
         varchar email UK
@@ -21,8 +21,8 @@ erDiagram
         timestamp date_creation
     }
     PROFILS_APPRENANTS {
-        uuid id PK
-        uuid utilisateur_id FK,UK
+        char36 id PK
+        char36 utilisateur_id FK,UK
         varchar niveau_etudes
         text competences
         text centres_interet
@@ -32,7 +32,7 @@ erDiagram
         timestamp date_maj
     }
     FORMATIONS {
-        uuid id PK
+        char36 id PK
         varchar intitule
         text description
         varchar domaine "SISG | IA-Data | TRIT | TREB"
@@ -41,15 +41,15 @@ erDiagram
         varchar duree_unite "heure | jour | semaine | mois"
         int cout_fcfa
         int cout_promo_fcfa "NULL pour les modulaires"
-        text_array mots_cles
+        json mots_cles
         timestamp date_creation
     }
     RECOMMANDATIONS {
-        uuid id PK
-        uuid utilisateur_id FK
-        uuid formation_id FK
+        char36 id PK
+        char36 utilisateur_id FK
+        char36 formation_id FK
         numeric score "0 à 1"
-        text_array mots_cles_communs
+        json mots_cles_communs
         varchar retour "pertinent | non_pertinent | aucun"
         timestamp date_generation
     }
@@ -67,7 +67,7 @@ erDiagram
 | Prix promo absent pour les modulaires | `cout_promo_fcfa` nullable |
 | Durée hétérogène | `duree_valeur` + `duree_unite` |
 | Suppression d'une formation | `ON DELETE CASCADE` sur les recommandations associées |
-| Soumission ou resoumission du questionnaire | Création ou écrasement du profil (`INSERT … ON CONFLICT (utilisateur_id) DO UPDATE`) + suppression des anciennes recommandations + insertion des 5 nouvelles au plus (une transaction) |
+| Soumission ou resoumission du questionnaire | Création ou écrasement du profil (`INSERT … ON DUPLICATE KEY UPDATE`) + suppression des anciennes recommandations + insertion des 5 nouvelles au plus (une transaction) |
 
 ## Écart par rapport au cahier des charges
 
@@ -86,7 +86,7 @@ GROUP BY f.id ORDER BY nb DESC, f.intitule LIMIT 5;
 
 -- Retours donnés, retours « pertinent » et taux (NULL sans retour)
 SELECT count(*) AS nb_retours,
-       count(*) FILTER (WHERE retour = 'pertinent') AS nb_pertinents,
-       round(avg((retour = 'pertinent')::int), 3) AS taux
+       coalesce(sum(retour = 'pertinent'), 0) AS nb_pertinents,
+       round(avg(retour = 'pertinent'), 3) AS taux
 FROM recommandations WHERE retour <> 'aucun';
 ```

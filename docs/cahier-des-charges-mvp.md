@@ -1,6 +1,6 @@
 # Cahier des charges MVP — Plateforme de recommandation de formations (HIT-T Institute)
 
-*23 octobre 2026 · Martial — v1.1 du 24 octobre 2026 : ajout de l'aperçu pour les visiteurs (RF-12) et de la connexion avec Google (RF-13) — v1.2 du 28 octobre 2026 : lecture du profil enregistré (`GET /profil`) et routes du questionnaire réservées aux apprenants — v1.3 du 9 novembre 2026 : 4e fiche du cabinet (domaine TREB, 10 formations) et intégration au site existant de HIT-T par un sous-domaine, à faire valider par les encadreurs*
+*23 octobre 2026 · Martial — v1.1 du 24 octobre 2026 : ajout de l'aperçu pour les visiteurs (RF-12) et de la connexion avec Google (RF-13) — v1.2 du 28 octobre 2026 : lecture du profil enregistré (`GET /profil`) et routes du questionnaire réservées aux apprenants — v1.3 du 9 novembre 2026 : 4e fiche du cabinet (domaine TREB, 10 formations) et intégration au site existant de HIT-T par un sous-domaine, à faire valider par les encadreurs — v1.4 du 8 décembre 2026 : la base de données passe de PostgreSQL 15 à MariaDB 10.6 (identifiants `CHAR(36)`, mots-clés en JSON), pour l'hébergement o2switch*
 
 > Version Markdown du document de référence. Original Word : [Cahier_des_Charges_MVP_HITT_Institute.docx](Cahier_des_Charges_MVP_HITT_Institute.docx).
 
@@ -105,7 +105,7 @@ Architecture 3 couches, stack inchangée par rapport au cahier technique : seuls
 |---|---|---|
 | Frontend | React 18 + TypeScript + Vite | — |
 | Backend + IA | Python 3.11, FastAPI, SQLAlchemy, Scikit-learn | Refresh token, Alembic (tables créées au démarrage) |
-| Base de données | PostgreSQL 15 | — |
+| Base de données | MariaDB 10.6 *(ajout v1.4, 8 décembre 2026 : à la place de PostgreSQL 15)* | — |
 | Déploiement | Docker Compose, Nginx, Let's Encrypt | CI/CD |
 
 Pages frontend : Connexion/Inscription, Catalogue, Questionnaire, Mes recommandations, Administration.

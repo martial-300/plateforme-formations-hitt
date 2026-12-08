@@ -1,5 +1,7 @@
 # Plan de migration PostgreSQL 15 → MariaDB 10.6
 
+*Exécuté le 8 décembre 2026, après validation. Aucune base PostgreSQL locale n'existait : le catalogue a été rechargé depuis les scripts SQL (96 formations). Les comptes de démo se recréent par l'API.*
+
 *Brouillon du 8 décembre 2026. À relire et à approuver avant toute modification du code ou de Docker. Rien de ce plan n'est exécuté tant que cette approbation n'est pas donnée.*
 
 Cible : **MariaDB 10.6**, la base compatible MySQL fournie par o2switch (l'outil cPanel s'appelle « Bases de données MySQL »). Le moteur de recommandation, l'API publique et le site ne changent pas de contrat. Seul le stockage change.

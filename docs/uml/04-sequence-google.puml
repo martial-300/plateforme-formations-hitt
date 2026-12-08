@@ -7,7 +7,7 @@ actor Visiteur as V
 participant "Frontend React" as UI
 participant "Google Identity\nServices" as G
 participant "API FastAPI" as API
-database "PostgreSQL" as DB
+database "MariaDB" as DB
 
 V -> UI : Clique « Continuer avec Google »
 UI -> G : Ouvre la fenêtre de connexion Google

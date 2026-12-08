@@ -3,11 +3,12 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Integer, String, Text, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
 from app.models.formation import TYPES, _valeurs_sql
+from app.models.identifiant import Identifiant
 
 
 class ProfilApprenant(Base):
@@ -21,11 +22,11 @@ class ProfilApprenant(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
-        primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid()
+        Identifiant, primary_key=True, default=uuid.uuid4, server_default=text("(UUID())")
     )
     # Un seul profil par apprenant : resoumettre le questionnaire l'écrase (RF-07).
     utilisateur_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("utilisateurs.id", ondelete="CASCADE"), unique=True
+        Identifiant, ForeignKey("utilisateurs.id", ondelete="CASCADE"), unique=True
     )
     niveau_etudes: Mapped[str] = mapped_column(String(50))
     competences: Mapped[str] = mapped_column(Text)

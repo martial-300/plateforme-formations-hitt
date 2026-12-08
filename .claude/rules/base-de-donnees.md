@@ -7,7 +7,7 @@ paths:
 
 # Base de données et catalogue
 
-- PostgreSQL 15, 4 tables : `utilisateurs`, `profils_apprenants`, `formations`, `recommandations`. Identifiants `UUID` (`gen_random_uuid()`), mots-clés en `TEXT[]`.
+- MariaDB 10.6, 4 tables : `utilisateurs`, `profils_apprenants`, `formations`, `recommandations`. Identifiants `CHAR(36)` (`UUID()`), mots-clés en `JSON`. Côté Python, les identifiants restent des `uuid.UUID`.
 - Trois sources à garder identiques : `database/01_schema.sql`, les modèles SQLAlchemy de `backend/app/models/` et `docs/modele-donnees.md` (diagramme + règles de gestion). Toute modification touche les trois dans le même commit.
 - La table `formations` est aussi définie dans `02_catalogue_hitt.sql` : les deux définitions restent identiques.
 - Valeurs fermées (`CHECK`) : `role` apprenant/administrateur, `domaine` SISG/IA-Data/TRIT/TREB, `type` carte/modulaire, `duree_unite` heure/jour/semaine/mois, `retour` pertinent/non_pertinent/aucun.

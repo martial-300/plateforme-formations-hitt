@@ -3,7 +3,7 @@
 from typing import Annotated
 
 from fastapi import APIRouter, Depends
-from sqlalchemy import func, select
+from sqlalchemy import case, func, select
 from sqlalchemy.orm import Session
 
 from app.database import get_db
@@ -33,7 +33,7 @@ def statistiques(db: Annotated[Session, Depends(get_db)]) -> dict:
             nb_recommandations,
         )
         .join(Recommandation, Recommandation.formation_id == Formation.id)
-        .group_by(Formation.id)
+        .group_by(Formation.id, Formation.intitule, Formation.domaine)
         .order_by(nb_recommandations.desc(), Formation.intitule)
         .limit(NB_TOP_FORMATIONS)
     ).all()
@@ -42,9 +42,10 @@ def statistiques(db: Annotated[Session, Depends(get_db)]) -> dict:
     nb_retours, nb_pertinents = db.execute(
         select(
             func.count(),
-            func.count().filter(Recommandation.retour == "pertinent"),
+            func.coalesce(func.sum(case((Recommandation.retour == "pertinent", 1), else_=0)), 0),
         ).where(Recommandation.retour != "aucun")
     ).one()
+    nb_retours, nb_pertinents = int(nb_retours or 0), int(nb_pertinents or 0)
 
     return {
         "nb_apprenants": nb_apprenants,

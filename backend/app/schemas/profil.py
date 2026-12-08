@@ -10,7 +10,7 @@ from app.schemas.formation import ENTIER_SQL_MAX, FormationSortie, TypeFormation
 
 
 def _sans_caractere_nul(texte: str) -> str:
-    # PostgreSQL refuse l'octet NUL dans un texte : sans ce contrôle, erreur 500 au lieu de 422.
+    # MariaDB refuse l'octet NUL dans un texte : sans ce contrôle, erreur 500 au lieu de 422.
     if "\x00" in texte:
         raise ValueError("Caractère non autorisé")
     return texte

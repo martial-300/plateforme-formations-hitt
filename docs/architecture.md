@@ -9,7 +9,7 @@ flowchart LR
     B[Navigateur<br/>ordinateur / mobile] -->|HTTPS| N[Nginx<br/>Let's Encrypt]
     N -->|/| FE[Frontend React<br/>fichiers statiques]
     N -->|/api/v1| BE[Backend FastAPI<br/>API + moteur IA]
-    BE -->|SQLAlchemy| DB[(PostgreSQL 15)]
+    BE -->|SQLAlchemy| DB[(MariaDB 10.6)]
 ```
 
 ## Couches
@@ -19,7 +19,7 @@ flowchart LR
 | Frontend | React 18 + TypeScript + Vite | Pages publiques (dont l'essai sans compte, RF-12), apprenant et admin ; appels REST, stockage du JWT |
 | Backend | Python 3.11, FastAPI, SQLAlchemy, Pydantic | Authentification, règles métier, API |
 | Moteur IA | Scikit-learn (TF-IDF, cosinus) | Calcul du top 5 à chaque soumission |
-| Données | PostgreSQL 15 | 4 tables, catalogue réel chargé par script SQL |
+| Données | MariaDB 10.6 | 4 tables, catalogue réel chargé par script SQL |
 | Infra | Docker Compose, Nginx, Let's Encrypt | Un VPS, HTTPS |
 
 Retirés pour le MVP : refresh token, Alembic (tables créées au démarrage), CI/CD.

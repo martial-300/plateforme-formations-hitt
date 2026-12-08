@@ -4,11 +4,22 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, Index, Integer, Numeric, String, Text, func
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    DateTime,
+    Index,
+    Integer,
+    Numeric,
+    String,
+    Text,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
+from app.models.identifiant import Identifiant
 
 DOMAINES = ("SISG", "IA-Data", "TRIT", "TREB")
 TYPES = ("carte", "modulaire")
@@ -31,7 +42,7 @@ class Formation(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
-        primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid()
+        Identifiant, primary_key=True, default=uuid.uuid4, server_default=text("(UUID())")
     )
     intitule: Mapped[str] = mapped_column(String(200))
     description: Mapped[str] = mapped_column(Text)
@@ -42,7 +53,7 @@ class Formation(Base):
     cout_fcfa: Mapped[int] = mapped_column(Integer)
     # NULL pour les formations modulaires (pas de prix promo).
     cout_promo_fcfa: Mapped[int | None] = mapped_column(Integer)
-    mots_cles: Mapped[list[str]] = mapped_column(ARRAY(Text))
+    mots_cles: Mapped[list[str]] = mapped_column(JSON)
     date_creation: Mapped[datetime] = mapped_column(
         DateTime, default=datetime.now, server_default=func.now()
     )

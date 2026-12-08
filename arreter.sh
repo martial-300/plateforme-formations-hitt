@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Arrête HIT-T Reco en local : API (uvicorn), frontend (Vite) et base PostgreSQL.
+# Arrête HIT-T Reco en local : API (uvicorn), frontend (Vite) et base MariaDB.
 # Usage : ./arreter.sh  (depuis n'importe quel dossier). Les données de la base sont conservées.
 set -uo pipefail
 
@@ -18,5 +18,5 @@ arreter() {
 arreter "API" "uvicorn app.main:app"
 arreter "Frontend" "$RACINE/frontend/node_modules/.bin/vite"
 
-echo "→ Base PostgreSQL"
+echo "→ Base MariaDB"
 docker compose stop db

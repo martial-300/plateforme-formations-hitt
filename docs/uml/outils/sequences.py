@@ -6,7 +6,7 @@ NAV, SRV = 'Navigateur', 'Serveur (VPS)'
 
 d3 = sequence('Séquence « Obtenir des recommandations » (RF-06 à RF-10)',
     [('A', 'Apprenant', 'actor'), ('UI', 'Frontend React', 'box', NAV), ('API', 'API FastAPI', 'box', SRV),
-     ('M', 'MoteurRecommandation', 'box', SRV), ('DB', 'PostgreSQL', 'db', SRV)],
+     ('M', 'MoteurRecommandation', 'box', SRV), ('DB', 'MariaDB', 'db', SRV)],
     [('msg', 'A', 'UI', 'Ouvre « Mon questionnaire »'),
      ('msg', 'UI', 'API', 'GET /api/v1/profil (JWT)'),
      ('msg', 'API', 'DB', 'SELECT profil et recommandations'),
@@ -48,7 +48,7 @@ open(OUT + '/03-sequence-recommandations.svg', 'w').write(d3)
 
 d4 = sequence('Séquence « Connexion avec Google » (RF-13)',
     [('V', 'Visiteur', 'actor'), ('UI', 'Frontend React', 'box'), ('G', 'Google Identity\nServices', 'box'),
-     ('API', 'API FastAPI', 'box'), ('DB', 'PostgreSQL', 'db')],
+     ('API', 'API FastAPI', 'box'), ('DB', 'MariaDB', 'db')],
     [('msg', 'V', 'UI', '« Continuer avec Google »'),
      ('msg', 'UI', 'G', 'Ouvre la connexion Google'),
      ('msg', 'V', 'G', 'Choisit son compte\n(nom, prénom, email)'),
@@ -71,7 +71,7 @@ open(OUT + '/04-sequence-google.svg', 'w').write(d4)
 
 d5 = sequence('Séquence « Essayer sans compte » (RF-12)',
     [('V', 'Visiteur', 'actor'), ('UI', 'Frontend React', 'box'), ('API', 'API FastAPI', 'box'),
-     ('M', 'MoteurRecommandation', 'box'), ('DB', 'PostgreSQL', 'db')],
+     ('M', 'MoteurRecommandation', 'box'), ('DB', 'MariaDB', 'db')],
     [('msg', 'V', 'UI', '3 réponses (envie, format, budget)'),
      ('msg', 'UI', 'API', 'POST /api/v1/recommandations/apercu'),
      ('self', 'API', 'Limite d\'appels par adresse IP'),

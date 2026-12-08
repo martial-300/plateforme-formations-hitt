@@ -4,12 +4,22 @@ import uuid
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, String, Text, func
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import (
+    JSON,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    func,
+    text,
+)
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.database import Base
 from app.models.formation import Formation, _valeurs_sql
+from app.models.identifiant import Identifiant
 
 RETOURS = ("pertinent", "non_pertinent", "aucun")
 
@@ -26,17 +36,19 @@ class Recommandation(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
-        primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid()
+        Identifiant, primary_key=True, default=uuid.uuid4, server_default=text("(UUID())")
     )
     utilisateur_id: Mapped[uuid.UUID] = mapped_column(
-        ForeignKey("utilisateurs.id", ondelete="CASCADE")
+        Identifiant, ForeignKey("utilisateurs.id", ondelete="CASCADE")
     )
     # Supprimer une formation supprime ses recommandations (RF-04).
-    formation_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("formations.id", ondelete="CASCADE"))
+    formation_id: Mapped[uuid.UUID] = mapped_column(
+        Identifiant, ForeignKey("formations.id", ondelete="CASCADE")
+    )
     score: Mapped[Decimal] = mapped_column(Numeric(5, 4))
     # Mots-clés explicatifs (RF-09), gardés pour réafficher la page sans relancer le calcul.
     mots_cles_communs: Mapped[list[str]] = mapped_column(
-        ARRAY(Text), default=list, server_default="{}"
+        JSON, default=list, server_default=text("(JSON_ARRAY())")
     )
     retour: Mapped[str] = mapped_column(String(20), default="aucun", server_default="aucun")
     date_generation: Mapped[datetime] = mapped_column(

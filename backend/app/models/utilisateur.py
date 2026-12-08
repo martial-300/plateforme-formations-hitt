@@ -3,10 +3,11 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, String, func
+from sqlalchemy import CheckConstraint, DateTime, String, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.database import Base
+from app.models.identifiant import Identifiant
 
 ROLE_APPRENANT = "apprenant"
 ROLE_ADMINISTRATEUR = "administrateur"
@@ -25,7 +26,7 @@ class Utilisateur(Base):
     )
 
     id: Mapped[uuid.UUID] = mapped_column(
-        primary_key=True, default=uuid.uuid4, server_default=func.gen_random_uuid()
+        Identifiant, primary_key=True, default=uuid.uuid4, server_default=text("(UUID())")
     )
     nom: Mapped[str] = mapped_column(String(100))
     prenom: Mapped[str] = mapped_column(String(100))

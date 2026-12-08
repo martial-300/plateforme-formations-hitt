@@ -2,17 +2,20 @@
 
 import pytest
 from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app.models import Formation
-from tests.conftest import CATALOGUE_SQL
+from tests.conftest import CATALOGUE_SQL, executer_script
 
 SCRIPT = CATALOGUE_SQL.parent / "maj" / "2026-11-09_domaine_treb.sql"
 ANCIENNE_CONTRAINTE = "CHECK (domaine IN ('SISG', 'IA-Data', 'TRIT'))"
 
 
 def appliquer(db) -> None:
-    db.connection().exec_driver_sql(SCRIPT.read_text(encoding="utf-8"))
+    # ALTER valide tout de suite côté MariaDB. On aligne la transaction SQLAlchemy,
+    # sinon l'ALTER suivant attend un verrou que cette même connexion détient.
+    executer_script(db.connection(), SCRIPT.read_text(encoding="utf-8"))
+    db.connection().commit()
 
 
 def formations_treb(db) -> list[tuple]:
@@ -43,6 +46,7 @@ def base_avant_treb(catalogue):
     connexion.exec_driver_sql(
         f"ALTER TABLE formations ADD CONSTRAINT formations_domaine_check {ANCIENNE_CONTRAINTE}"
     )
+    connexion.commit()
     return catalogue, attendues
 
 
@@ -55,7 +59,11 @@ def nombre(db, domaine: str | None = None) -> int:
 
 def test_base_avant_treb_refuse_le_domaine(base_avant_treb):
     db, _ = base_avant_treb
-    with pytest.raises(IntegrityError, match="formations_domaine_check"), db.begin_nested():
+    # MariaDB signale un CHECK en erreur 4025 (OperationalError), PostgreSQL en IntegrityError.
+    with (
+        pytest.raises((IntegrityError, OperationalError), match="formations_domaine_check"),
+        db.begin_nested(),
+    ):
         db.add(
             Formation(
                 intitule="Essai",
@@ -99,7 +107,11 @@ def test_sans_effet_sur_une_base_neuve(catalogue):
 def test_domaine_inconnu_toujours_refuse(base_avant_treb):
     db, _ = base_avant_treb
     appliquer(db)
-    with pytest.raises(IntegrityError, match="formations_domaine_check"), db.begin_nested():
+    # MariaDB signale un CHECK en erreur 4025 (OperationalError), PostgreSQL en IntegrityError.
+    with (
+        pytest.raises((IntegrityError, OperationalError), match="formations_domaine_check"),
+        db.begin_nested(),
+    ):
         db.add(
             Formation(
                 intitule="Essai",

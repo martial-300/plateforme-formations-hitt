@@ -7,7 +7,7 @@ actor Visiteur as V
 participant "Frontend React" as UI
 participant "API FastAPI" as API
 participant "MoteurRecommandation" as M
-database "PostgreSQL" as DB
+database "MariaDB" as DB
 
 V -> UI : Répond aux 3 questions\n(ce qu'il aimerait apprendre, format, budget)
 UI -> API : POST /api/v1/recommandations/apercu

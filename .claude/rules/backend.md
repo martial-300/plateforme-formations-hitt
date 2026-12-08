@@ -5,7 +5,7 @@ paths:
 
 # Backend FastAPI
 
-- Python 3.11, FastAPI, SQLAlchemy 2 (`Mapped[...]`), Pydantic, Scikit-learn, passlib/bcrypt, PyJWT, `google-auth`, psycopg. Organisation (squelette S1) : `app/main.py` (app, CORS, `create_all` dans `lifespan`, `APIRouter(prefix="/api/v1")` où s'ajoutent les routers), `app/config.py` (dataclass `Parametres`, instance `parametres`), `app/database.py` (`engine`, `Base`, dépendance `get_db`), `models/`, `schemas/`, `routers/`, `services/` (`security.py`, `recommandation.py`), tests dans `backend/tests/`.
+- Python 3.11, FastAPI, SQLAlchemy 2 (`Mapped[...]`), Pydantic, Scikit-learn, passlib/bcrypt, PyJWT, `google-auth`, pymysql. Organisation (squelette S1) : `app/main.py` (app, CORS, `create_all` dans `lifespan`, `APIRouter(prefix="/api/v1")` où s'ajoutent les routers), `app/config.py` (dataclass `Parametres`, instance `parametres`), `app/database.py` (`engine`, `Base`, dépendance `get_db`), `models/`, `schemas/`, `routers/`, `services/` (`security.py`, `recommandation.py`), tests dans `backend/tests/`.
 - Identifiants en français, comme le code existant (`parametres`, `get_db`, `test_cors_limite_aux_origines_configurees`).
 - Dépendances figées à la version exacte dans `requirements.txt` (exécution) et `requirements-dev.txt` (pytest, httpx, black, ruff) ; `bcrypt==4.0.1` est figé exprès pour passlib 1.7.4.
 - Toutes les routes sous `/api/v1`, conformes à `docs/api.md` (13 endpoints). Un endpoint ajouté ou modifié met à jour `docs/api.md` dans le même commit.

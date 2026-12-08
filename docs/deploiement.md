@@ -6,13 +6,13 @@ Cible prévue du projet : **un VPS Linux** avec Docker Compose, Nginx en frontal
 
 Le pas à pas pour un premier déploiement, écrit pour un débutant, est dans [deploiement-o2switch.md](deploiement-o2switch.md).
 
-o2switch n'a pas Docker. Le site React va dans le dossier du domaine, l'API Python passe par l'outil **Setup Python App**, la base par **Bases de données PostgreSQL**. Avant toute copie de fichiers : dans phpPgAdmin, exécuter `SELECT version();`. La [FAQ o2switch](https://faq.o2switch.fr/cpanel/bases-de-donnees/postgresql/) indique une version **9.6**, que cPanel ne permet pas de mettre à jour. Ce projet a besoin de **PostgreSQL 13** : `gen_random_uuid()` dans `database/01_schema.sql`, et le pilote `psycopg` 3 (dans `backend/requirements.txt`) qui exige au moins PostgreSQL 10. Si le compte est en 9.6, ce guide VPS est le chemin qui fonctionne.
+o2switch n'a pas Docker. Le site React va dans le dossier du domaine, l'API Python passe par l'outil **Setup Python App**, la base par **Bases de données MySQL** (MariaDB 10.6, la même version que le conteneur). Le pas à pas est dans [deploiement-o2switch.md](deploiement-o2switch.md).
 
 En production, cinq services tournent (profil Compose `production`) :
 
 | Service | Rôle | Exposé |
 |---|---|---|
-| `db` | PostgreSQL 15, catalogue chargé au premier démarrage | `127.0.0.1:5432` |
+| `db` | MariaDB 10.6, catalogue chargé au premier démarrage | `127.0.0.1:3306` |
 | `backend` | API FastAPI (uvicorn `--proxy-headers`) | `127.0.0.1:8000` |
 | `frontend` | build React servi par un nginx statique | non |
 | `nginx` | HTTPS, redirection HTTP → HTTPS, `/api/` vers le backend, le reste vers le frontend | **80 et 443** |
@@ -91,7 +91,7 @@ Si la base de développement tourne déjà, ajouter dans la copie un `docker-com
 
 ## Chargement du catalogue
 
-Au **premier** démarrage (volume PostgreSQL vide), l'image PostgreSQL exécute automatiquement les scripts de `database/` par ordre alphabétique :
+Au **premier** démarrage (volume MariaDB vide), l'image MariaDB exécute automatiquement les scripts de `database/` par ordre alphabétique :
 
 1. `01_schema.sql` — 4 tables
 2. `02_catalogue_hitt.sql` — 96 formations
@@ -105,11 +105,11 @@ Ces scripts ne s'exécutent **qu'à la création** du volume, et `create_all` ne
 | `2026-11-09_domaine_treb.sql` | Base créée avant l'ajout du domaine TREB (cahier des charges v1.3) | Contrainte du domaine élargie à `TREB` ; ajoute les 10 formations TREB qui manquent (86 → 96) |
 
 ```bash
-docker compose exec -T db psql -U hitt -d hitt -v ON_ERROR_STOP=1 --single-transaction \
+docker compose exec -T db mariadb -uhitt -p"$POSTGRES_PASSWORD" hitt \
   < database/maj/2026-11-09_domaine_treb.sql
 ```
 
-Remplacer `-U hitt -d hitt` si `POSTGRES_USER` ou `POSTGRES_DB` ont été changés. Sans ce script, une base ancienne refuse toute formation TREB (erreur 500 à l'ajout depuis la page Administration). Un script de `database/maj/` reprend les mêmes valeurs que `01_schema.sql` et `02_catalogue_hitt.sql` : les modifier ensemble (un test le vérifie pour TREB).
+`POSTGRES_PASSWORD` doit être dans le shell (le `.env` du projet). Remplacer `-uhitt` et le nom de base `hitt` si `POSTGRES_USER` ou `POSTGRES_DB` ont été changés. Sans ce script, une base ancienne refuse toute formation TREB (erreur 500 à l'ajout depuis la page Administration). Un script de `database/maj/` reprend les mêmes valeurs que `01_schema.sql` et `02_catalogue_hitt.sql` : les modifier ensemble (un test le vérifie pour TREB).
 
 Pour recharger depuis zéro (⚠️ efface toutes les données, comptes compris) :
 
@@ -122,10 +122,10 @@ docker compose --profile production down -v && ./deploy/premier-certificat.sh
 Les sauvegardes automatisées sont en V2. En attendant :
 
 ```bash
-docker compose exec -T db pg_dump -U hitt hitt > sauvegarde_$(date +%F).sql
+docker compose exec -T db mariadb-dump -uhitt -p"$POSTGRES_PASSWORD" hitt > sauvegarde_$(date +%F).sql
 ```
 
-`-T` évite les fins de ligne modifiées par le terminal ; remplacer `-U hitt hitt` si `POSTGRES_USER` ou `POSTGRES_DB` ont été changés.
+`-T` évite les fins de ligne modifiées par le terminal. `POSTGRES_PASSWORD` doit être dans le shell. Remplacer `-uhitt` et le nom `hitt` si `POSTGRES_USER` ou `POSTGRES_DB` ont été changés.
 
 ## Vérifications avant la soutenance
 

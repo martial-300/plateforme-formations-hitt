@@ -75,7 +75,7 @@ def modifier_formation(
 def supprimer_formation(
     formation_id: uuid.UUID, db: Annotated[Session, Depends(get_db)]
 ) -> Response:
-    # Les recommandations liées sont supprimées par PostgreSQL (ON DELETE CASCADE, 01_schema.sql).
+    # Les recommandations liées sont supprimées par MariaDB (ON DELETE CASCADE, 01_schema.sql).
     db.delete(_formation_ou_404(db, formation_id))
     db.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)

@@ -25,9 +25,9 @@ Total : **96**. Les modulaires et AutoCad (TREB) ont `cout_promo_fcfa = NULL`. D
 
 1. **Chargement réel** si Docker est disponible (base jetable, pour ne pas toucher au volume de développement) :
    ```bash
-   docker run -d --name hitt-cat-check -e POSTGRES_PASSWORD=x -v "$PWD/database:/docker-entrypoint-initdb.d:ro" postgres:15-alpine
-   # attendre pg_isready, puis :
-   docker exec hitt-cat-check psql -U postgres -c "SELECT domaine, type, count(*), min(cout_fcfa), max(cout_fcfa) FROM formations GROUP BY 1,2 ORDER BY 1,2;"
+   docker run -d --name hitt-cat-check -e MARIADB_ROOT_PASSWORD=x -e MARIADB_DATABASE=hitt -e MARIADB_USER=hitt -e MARIADB_PASSWORD=x -v "$PWD/database:/docker-entrypoint-initdb.d:ro" mariadb:10.6
+   # attendre healthcheck.sh --connect --innodb_initialized, puis :
+   docker exec hitt-cat-check mariadb -uhitt -px hitt -e "SELECT domaine, type, count(*), min(cout_fcfa), max(cout_fcfa) FROM formations GROUP BY 1,2 ORDER BY 1,2;"
    docker rm -f hitt-cat-check
    ```
    Sinon, analyse le fichier SQL directement (compter les tuples par bloc de commentaire domaine/type).

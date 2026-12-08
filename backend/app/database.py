@@ -1,4 +1,4 @@
-"""Connexion PostgreSQL et session SQLAlchemy."""
+"""Connexion MariaDB et session SQLAlchemy."""
 
 from collections.abc import Iterator
 

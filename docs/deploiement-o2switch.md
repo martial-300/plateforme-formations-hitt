@@ -28,13 +28,13 @@ Dans tout le guide, remplacez les exemples par vos vraies valeurs :
 | `api-orientation.exemple.com` | l'adresse de l'**API** |
 | `cpuser` | votre identifiant cPanel (en haut à droite une fois connecté) |
 
-Prévoyez **2 à 4 heures** une fois la version de PostgreSQL confirmée, plus l'attente du DNS.
+Prévoyez **2 à 4 heures**, plus l'attente du DNS. La base est MariaDB (l'outil cPanel s'appelle MySQL).
 
 ---
 
 ## Sommaire
 
-0. [Vérifier PostgreSQL avant toute chose](#0-vérifier-postgresql-avant-toute-chose)
+0. [Vérifier MariaDB avant toute chose](#0-vérifier-mariadb-avant-toute-chose)
 1. [Comprendre les trois morceaux](#1-comprendre-les-trois-morceaux)
 2. [Préparer votre ordinateur](#2-préparer-votre-ordinateur)
 3. [Créer les deux adresses](#3-créer-les-deux-adresses)
@@ -53,49 +53,16 @@ Prévoyez **2 à 4 heures** une fois la version de PostgreSQL confirmée, plus l
 
 ---
 
-## 0. Vérifier PostgreSQL avant toute chose
+## 0. Vérifier MariaDB avant toute chose
 
-Faites **uniquement** cette étape aujourd'hui si vous n'êtes pas sûr de la version. Le reste du guide ne sert à rien si la base est trop ancienne.
+Le code parle à **MariaDB 10.6** (chez o2switch, l'outil s'appelle « Bases de données MySQL »). Les identifiants sont créés par `UUID()`, les mots-clés sont du JSON, le pilote Python est `pymysql`.
 
-Le code a besoin de **PostgreSQL 13 ou plus** :
+1. Connectez-vous à cPanel (adresse, identifiant et mot de passe dans l'e-mail de bienvenue).
+2. Recherchez **Bases de données MySQL**. L'outil doit être là.
+3. Recherchez **phpMyAdmin**, ouvrez une base (créez-en une d'essai si vous n'en avez aucune), onglet **SQL**, collez `SELECT VERSION();` puis **Exécuter**.
+4. Le texte doit commencer par **10.6**. C'est la version d'o2switch. Continuez à l'étape 1.
 
-- `database/01_schema.sql` utilise `gen_random_uuid()` pour créer les identifiants. Cette fonction est fournie directement par PostgreSQL à partir de la version 13. Les modèles Python (`server_default=gen_random_uuid()`) font la même chose.
-- `backend/requirements.txt` installe `psycopg` version 3. Ce pilote parle à PostgreSQL **à partir de la version 10**.
-
-La FAQ o2switch dit autre chose : la base proposée est en **version 9.6**, cPanel ne permet pas de la mettre à jour, et o2switch envisage d'arrêter PostgreSQL ([page officielle](https://faq.o2switch.fr/cpanel/bases-de-donnees/postgresql/)). La version peut varier d'un serveur à l'autre : **vérifiez la vôtre**, ne vous fiez pas seulement à la FAQ.
-
-### 0.1 Ouvrir cPanel
-
-1. Ouvrez l'e-mail de bienvenue d'o2switch. Il contient l'adresse de cPanel, l'identifiant et le mot de passe.
-2. Connectez-vous.
-3. Dans la barre de recherche, tapez `PostgreSQL`.
-
-### 0.2 Lire la version
-
-1. Ouvrez **Bases de données PostgreSQL**. Si l'outil est absent, passez au message pour le support ci-dessous : sans cet outil, ce guide s'arrête.
-2. Créez une base de test si vous n'en avez aucune (un nom court, par exemple `test`). Vous pourrez la supprimer après.
-3. Ouvrez **phpPgAdmin** (la recherche cPanel). À gauche : votre base → schéma `public` → onglet **SQL**.
-4. Collez ceci, puis **Exécuter** :
-
-   ```sql
-   SELECT version();
-   ```
-
-5. Lisez le nombre au début du texte, par exemple `PostgreSQL 9.6.something` ou `PostgreSQL 15.something`.
-
-### 0.3 Décider
-
-| Ce que vous lisez | Quoi faire |
-|---|---|
-| **13, 14, 15 ou 16** | Continuez à l'étape 1. Gardez cette base si vous voulez, ou recréez-en une propre à l'étape 5. |
-| **9.x, 10, 11 ou 12** | Arrêtez ce guide. 10 à 12 suffiraient au pilote Python, pas à `gen_random_uuid()` tel que le projet l'utilise. Envoyez le message ci-dessous au support. |
-| L'outil PostgreSQL n'existe pas | Même message. |
-
-Message à coller dans un ticket (espace client o2switch) :
-
-> Bonjour, je dois héberger une application Python (FastAPI) avec PostgreSQL. Le schéma SQL utilise `gen_random_uuid()` (PostgreSQL 13 minimum) et le pilote Python est psycopg 3 (PostgreSQL 10 minimum). `SELECT version();` sur mon compte renvoie : [collez le résultat]. Pouvez-vous fournir PostgreSQL 13 ou plus récent sur cet hébergement ? Merci.
-
-S'ils répondent que seule la 9.6 est possible, **o2switch ne peut pas héberger cette application telle qu'elle est**. Le déploiement qui correspond au projet est le VPS décrit dans [deploiement.md](deploiement.md) : Docker y installe PostgreSQL 15. Inutile de copier le code, de créer les sous-domaines ou de construire le site avant cette réponse.
+Si l'outil MySQL est absent, écrivez au support : ce guide s'arrête. Le VPS Docker de [deploiement.md](deploiement.md) installe la même MariaDB 10.6.
 
 ---
 
@@ -107,13 +74,13 @@ L'application a trois morceaux. Chacun va à un endroit différent.
 |---|---|---|
 | **Le site** | dossier `frontend/` | fichiers du dossier `orientation.exemple.com` |
 | **L'API** | dossier `backend/` | application Python, dossier `hitt/backend`, adresse `api-orientation.exemple.com` |
-| **La base** | `database/01_schema.sql` puis `database/02_catalogue_hitt.sql` | base PostgreSQL cPanel |
+| **La base** | `database/01_schema.sql` puis `database/02_catalogue_hitt.sql` | base MySQL / MariaDB cPanel |
 
 ```mermaid
 flowchart LR
     V[Navigateur] -->|https://orientation.exemple.com| F[Fichiers du site]
     V -->|https://api-orientation.exemple.com/api/v1/...| A[API Python<br/>Setup Python App]
-    A --> B[(PostgreSQL)]
+    A --> B[(MariaDB)]
 ```
 
 Le site et l'API sont deux adresses. Le navigateur appelle l'API depuis le site : c'est autorisé par la variable `CORS_ORIGINS` (étape 7).
@@ -193,7 +160,7 @@ Le certificat se renouvelle seul. cPanel envoie un e-mail si un renouvellement �
 
 ### 5.1 Base, utilisateur, droits
 
-1. **Bases de données PostgreSQL**.
+1. **Bases de données MySQL**.
 2. Créez une base nommée `hitt`. cPanel ajoute votre identifiant devant : le vrai nom est `cpuser_hitt`. **Écrivez-le.**
 3. Créez un utilisateur `hitt`. Il devient aussi `cpuser_hitt`.
 4. Mot de passe : le générateur de cPanel, **lettres et chiffres seulement**, au moins 24 caractères. Un caractère `@`, `:`, `/`, `#` ou `?` casserait l'adresse de connexion de l'étape 7. Rangez ce mot de passe dans le gestionnaire.
@@ -206,9 +173,9 @@ Sur votre ordinateur, ouvrez avec un éditeur de texte :
 1. `database/01_schema.sql` — les 4 tables
 2. `database/02_catalogue_hitt.sql` — les 96 formations
 
-Dans **phpPgAdmin** :
+Dans **phpMyAdmin** :
 
-1. Base `cpuser_hitt` → schéma `public` → onglet **SQL**.
+1. Base `cpuser_hitt` → onglet **SQL**.
 2. Collez **tout** `01_schema.sql`. Exécutez. Le message doit être un succès, sans bandeau rouge.
 3. Collez **tout** `02_catalogue_hitt.sql`, jusqu'au dernier `;`. Exécutez.
 4. Vérifiez :
@@ -223,7 +190,7 @@ Dans **phpPgAdmin** :
 
 Une base neuve chargée avec ces deux fichiers contient déjà les formations TREB. Le script `database/maj/2026-11-09_domaine_treb.sql` sert à une base **ancienne** créée avant ce domaine. Inutile sur cette première installation.
 
-L'hôte de la base, pour l'étape 7, est `127.0.0.1` (la FAQ o2switch déconseille `localhost` : il peut partir vers IPv6 et la connexion est alors refusée). Le port est `5432`.
+L'hôte de la base, pour l'étape 7, est `127.0.0.1` (la FAQ o2switch déconseille `localhost` : il peut partir vers IPv6 et la connexion est alors refusée). Le port est `3306`.
 
 ---
 
@@ -290,7 +257,7 @@ Sur la page de l'application, **Environment variables** → **Add variable** pou
 
 | Nom | Valeur |
 |---|---|
-| `DATABASE_URL` | `postgresql+psycopg://cpuser_hitt:MOT_DE_PASSE@127.0.0.1:5432/cpuser_hitt` |
+| `DATABASE_URL` | `mysql+pymysql://cpuser_hitt:MOT_DE_PASSE@127.0.0.1:3306/cpuser_hitt?charset=utf8mb4` |
 | `JWT_SECRET` | la ligne de l'étape 7.2 |
 | `JWT_EXPIRE_MINUTES` | `120` |
 | `CORS_ORIGINS` | `https://orientation.exemple.com` |
@@ -302,7 +269,7 @@ Sur la page de l'application, **Environment variables** → **Add variable** pou
 
 `CORS_ORIGINS` est l'adresse du **site**, en `https`, sans `/` à la fin. Le code autorise cette origine, les méthodes GET, POST, PUT et DELETE, et les en-têtes `Authorization` et `Content-Type` seulement.
 
-`DATABASE_URL` commence par `postgresql+psycopg://` (le `+psycopg` est obligatoire : c'est le pilote du projet). Remplacez `MOT_DE_PASSE`, `cpuser` et le nom de la base par les valeurs notées à l'étape 5.
+`DATABASE_URL` commence par `mysql+pymysql://` (le `+pymysql` est obligatoire : c'est le pilote du projet) et se termine par `?charset=utf8mb4`. Remplacez `MOT_DE_PASSE`, `cpuser` et le nom de la base par les valeurs notées à l'étape 5.
 
 Les variables `POSTGRES_*`, `DOMAINE`, `CERTBOT_EMAIL`, `HTTP_PORT`, `VITE_*` du fichier `.env.example` servent à Docker ou au build du site. On ne les met pas ici. `VITE_API_URL` se règle à l'étape 8, sur votre ordinateur.
 
@@ -351,7 +318,7 @@ pip install -r requirements.txt
 pip install "a2wsgi==1.10.10"
 ```
 
-Comptez plusieurs minutes : `scikit-learn` est gros. `requirements.txt` contient déjà FastAPI, SQLAlchemy, `psycopg[binary]` (une version précompilée, rien à compiler), le moteur de recommandation et les paquets de connexion. `a2wsgi` n'y est pas encore : d'où la troisième ligne. La version 1.10.10 est celle prévue pour ce fichier de démarrage.
+Comptez plusieurs minutes : `scikit-learn` est gros. `requirements.txt` contient déjà FastAPI, SQLAlchemy, `pymysql` (Python pur, rien à compiler), le moteur de recommandation et les paquets de connexion. `a2wsgi` n'y est pas encore : d'où la troisième ligne. La version 1.10.10 est celle prévue pour ce fichier de démarrage.
 
 Si le terminal affiche `Killed` ou une erreur de mémoire, ouvrez **Utilisation des ressources** dans cPanel et écrivez au support : l'import de scikit-learn demande de la RAM au premier lancement.
 
@@ -520,14 +487,14 @@ Ensuite **Restart** dans Setup Python App. `passenger_wsgi.py` reste en place : 
 
 **Site** : refaire l'étape 8 (build, zip, envoi) en remplaçant les anciens fichiers, `.htaccess` compris.
 
-**Base** : `01_schema.sql` et `02_catalogue_hitt.sql` ne se rejouent pas sur une base déjà remplie. Une formation se modifie depuis la page Administration. Un changement de schéma livré plus tard dans `database/maj/` s'exécute **une fois** dans l'onglet SQL de phpPgAdmin (coller le fichier, Exécuter).
+**Base** : `01_schema.sql` et `02_catalogue_hitt.sql` ne se rejouent pas sur une base déjà remplie. Une formation se modifie depuis la page Administration. Un changement de schéma livré plus tard dans `database/maj/` s'exécute **une fois** dans l'onglet SQL de phpMyAdmin (coller le fichier, Exécuter).
 
 ---
 
 ## 13. Sauvegardes
 
-- Outil **JetBackup** dans cPanel : vérifiez qu'il inclut les bases PostgreSQL, et faites un essai de restauration sur une copie avant d'en avoir besoin.
-- Avant une grosse mise à jour : phpPgAdmin → la base → **Exporter** (SQL). Gardez le fichier **hors** du dépôt Git. Il contient des comptes et des empreintes de mots de passe.
+- Outil **JetBackup** dans cPanel : vérifiez qu'il inclut les bases MySQL, et faites un essai de restauration sur une copie avant d'en avoir besoin.
+- Avant une grosse mise à jour : phpMyAdmin → la base → **Exporter** (SQL). Gardez le fichier **hors** du dépôt Git. Il contient des comptes et des empreintes de mots de passe.
 
 | À faire | À éviter |
 |---|---|
@@ -593,7 +560,7 @@ Où lire l'erreur :
 
 | Ce que vous voyez | Cause habituelle | Quoi faire |
 |---|---|---|
-| `function gen_random_uuid() does not exist` | PostgreSQL plus vieux que 13 | Étape 0. Ce guide s'arrête là |
+| `FUNCTION UUID does not exist` ou erreur sur `JSON` | Base trop ancienne, ou mauvais outil (PostgreSQL) | Étape 0 : MariaDB 10.6, phpMyAdmin |
 | `Variable d'environnement manquante : DATABASE_URL` | Variables non enregistrées | Étape 7.3, Save, Restart |
 | `JWT_SECRET trop faible` | Secret trop court, ou recopié de `.env.example` | Refaire 7.2 |
 | `ADMIN_PASSWORD invalide` | Moins de 8 caractères, plus de 72 octets, ou égal à `changer-moi` | Changer la variable, Restart |

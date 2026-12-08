@@ -14,7 +14,7 @@ node "VPS Linux" {
     component "Frontend\nReact + TypeScript (Vite)\nfichiers statiques" as FE
     component "Backend\nPython 3.11 · FastAPI\nSQLAlchemy · Scikit-learn" as BE
     component "Certbot\n(renouvelle le certificat)" as CB
-    database "PostgreSQL 15\n4 tables" as PG
+    database "MariaDB 10.6\n4 tables" as PG
   }
 }
 

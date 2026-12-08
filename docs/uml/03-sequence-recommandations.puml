@@ -10,7 +10,7 @@ end box
 box "Serveur (VPS)" #F6F4EF
   participant "API FastAPI" as API
   participant "MoteurRecommandation" as M
-  database "PostgreSQL" as DB
+  database "MariaDB" as DB
 end box
 
 A -> UI : Ouvre « Mon questionnaire »
